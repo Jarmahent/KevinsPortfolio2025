@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import LinkedInIcon from './components/icons/LinkedInIcon.vue';
 import StackOverFlowIcon from './components/icons/StackOverFlowIcon.vue';
 import GithubIcon from './components/icons/GithubIcon.vue';
@@ -11,6 +11,22 @@ import Projects from './components/sections/Projects.vue';
 import FavoriteProjects from './components/sections/FavoriteProjects.vue';
 
 const showingContactMe = ref(false);
+const showingThemeSnackbar = ref(true);
+let snackbarTimeout: ReturnType<typeof setTimeout> | undefined;
+
+onMounted(() => {
+  snackbarTimeout = setTimeout(() => {
+    showingThemeSnackbar.value = false;
+  }, 5000);
+});
+
+onUnmounted(() => {
+  clearTimeout(snackbarTimeout);
+});
+
+function reloadPage() {
+  window.location.reload();
+}
 
 const themeNames = ['studio', 'cybertron', 'classic', 'light', 'workbench', 'vaporwave', 'liquid-glass', 'dwarf-fortress', 'windows-8'] as const;
 type ThemeName = (typeof themeNames)[number];
@@ -80,6 +96,20 @@ function scrollTo(id: string) {
 
 <template>
   <ContactMe v-if="showingContactMe" @close="showingContactMe = false" />
+
+  <div
+    v-if="showingThemeSnackbar"
+    role="status"
+    class="fixed bottom-24 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 rounded-xl border border-white/15 bg-zinc-900/95 px-5 py-4 text-center text-sm leading-6 text-white shadow-xl backdrop-blur-sm md:bottom-6"
+  >
+    Like the theme?
+    <button
+      type="button"
+      class="cursor-pointer font-semibold text-emerald-300 underline underline-offset-4 hover:text-emerald-200 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+      @click="reloadPage"
+    >Reload the page</button>
+    and check out a new one, there are over 8 to find!
+  </div>
 
   <div class="site-shell">
     <aside class="desktop-rail">
